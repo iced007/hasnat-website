@@ -3,7 +3,7 @@
 # Runs on "Deploy HEAD Commit" for the `deploy` branch.
 deployment:
   tasks:
-    - export DEPLOYPATH=/home/smartco1/repositories/hasnat-website/
+    - export DEPLOYPATH=/home/smartco1/repositories/hasnat.info/
     # If DEPLOYPATH is the clone itself, files are already in place: skip the copy.
     - '[ "$(/usr/bin/realpath .)" = "$(/usr/bin/realpath $DEPLOYPATH)" ] || { /bin/mkdir -p $DEPLOYPATH && /bin/cp -f index.html styles.css script.js 1666805537311.jpeg $DEPLOYPATH; }'
     # Keep git metadata and config files from being served, and disable directory listing.
