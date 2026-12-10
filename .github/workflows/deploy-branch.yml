@@ -26,13 +26,26 @@ jobs:
           cp index.html styles.css script.js 1666805537311.jpeg .cpanel.yml "$RUNNER_TEMP/dist/"
           test -s "$RUNNER_TEMP/dist/index.html"
 
-      - name: Publish to deploy branch
+      - name: Publish to deploy branch (keeps history so cPanel can fast-forward)
+        env:
+          REPO_URL: https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
         run: |
-          cd "$RUNNER_TEMP/dist"
-          git init -q -b deploy
+          OUT="$RUNNER_TEMP/out"
+          if git ls-remote --exit-code --heads "$REPO_URL" deploy >/dev/null 2>&1; then
+            git clone -q --branch deploy --single-branch "$REPO_URL" "$OUT"
+          else
+            git init -q -b deploy "$OUT"
+            git -C "$OUT" remote add origin "$REPO_URL"
+          fi
+          cd "$OUT"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a "$RUNNER_TEMP/dist/." .
           git add -A
-          git commit -q -m "Deploy ${GITHUB_SHA::7}"
-          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
-          git push --force origin deploy
+          if git diff --cached --quiet; then
+            echo "No changes to deploy"
+          else
+            git commit -q -m "Deploy ${GITHUB_SHA::7}"
+            git push origin deploy
+          fi
