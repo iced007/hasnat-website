@@ -1,9 +1,10 @@
 ---
-# cPanel Git Version Control deploy: runs after each pull/push to the cPanel repo.
-# CONFIRM: set DEPLOYPATH to the site's document root (often /home/CPANELUSER/public_html
-# or /home/CPANELUSER/public_html/subfolder). Replace CPANELUSER below.
+# cPanel Git deploy for hasnat.info (account smartco1, OrangeHost).
+# Runs on "Deploy HEAD Commit" for the `deploy` branch.
 deployment:
   tasks:
-    - export DEPLOYPATH=/home/CPANELUSER/public_html/
-    - /bin/mkdir -p $DEPLOYPATH
-    - /bin/cp -f index.html styles.css script.js 1666805537311.jpeg $DEPLOYPATH
+    - export DEPLOYPATH=/home/smartco1/repositories/hasnat-website/
+    # If DEPLOYPATH is the clone itself, files are already in place: skip the copy.
+    - '[ "$(/usr/bin/realpath .)" = "$(/usr/bin/realpath $DEPLOYPATH)" ] || { /bin/mkdir -p $DEPLOYPATH && /bin/cp -f index.html styles.css script.js 1666805537311.jpeg $DEPLOYPATH; }'
+    # Keep git metadata and config files from being served, and disable directory listing.
+    - printf 'Options -Indexes\nRedirectMatch 404 /\\.git\nRedirectMatch 404 /\\.cpanel\\.yml\nRedirectMatch 404 /README\\.md\n' > ${DEPLOYPATH}.htaccess
