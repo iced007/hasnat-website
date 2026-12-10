@@ -1,0 +1,9 @@
+---
+# cPanel Git Version Control deploy: runs after each pull/push to the cPanel repo.
+# CONFIRM: set DEPLOYPATH to the site's document root (often /home/CPANELUSER/public_html
+# or /home/CPANELUSER/public_html/subfolder). Replace CPANELUSER below.
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/CPANELUSER/public_html/
+    - /bin/mkdir -p $DEPLOYPATH
+    - /bin/cp -f index.html styles.css script.js 1666805537311.jpeg $DEPLOYPATH
